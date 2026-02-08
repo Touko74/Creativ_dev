@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mood Studio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <section class="section landing">
+        <h1 class="title">
+            <span>W</span><span>E</span><span>L</span><span>C</span><span>O</span><span>M</span><span>E</span>
+            <span>&nbsp;</span>
+            <span>T</span><span>O</span>
+            <span>&nbsp;</span>
+            <span>T</span><span>H</span><span>E</span>
+            <span>&nbsp;</span>
+            <span>M</span><span>O</span><span>O</span><span>D</span>
+            <span>&nbsp;</span>
+            <span>S</span><span>T</span><span>U</span><span>D</span><span>I</span><span>O</span>
+        </h1>
+    </section>
+
+    <section class="section joie">
+        <h2 class="Joy">Joie</h2>
+    </section>
+
+    <section class="section calme">
+  <div class="bg">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <h2 class="C">peace</h2>
+</section>
+
+<section class="section venere" id="venere">
+<canvas id="fire"></canvas>
+<p>Pas très gentil </p>
+
+  <button class="shake-btn">Clique moi et tu verras</button>
+</section>
+
+   
+
+</body>
+
+<script>
+
+const el = document.querySelector('.C');
+const text = el.textContent;
+el.textContent = '';
+
+[...text].forEach((letter, i) => {
+  const span = document.createElement('span');
+
+  span.textContent = letter === ' ' ? '\u00A0' : letter;
+
+  span.style.setProperty('--i', i);
+  el.appendChild(span);
+});
+
+
+document.querySelector('.shake-btn').addEventListener('click', () => {
+  const section = document.getElementById('venere');
+
+  section.classList.remove('vibrate'); 
+  void section.offsetWidth;           
+  section.classList.add('vibrate');
+});
+
+
+
+const canvas = document.getElementById("fire");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const gravity = -0.03;        
+const turbulence = 0.4;       
+const cooling = 0.002;        
+
+const fireballs = [];
+
+function createFireball() {
+  fireballs.push({
+    x: Math.random() * canvas.width,
+    y: canvas.height + 50,
+    vx: (Math.random() - 0.5) * turbulence,
+    vy: Math.random() * 1.2 + 1.5,
+    radius: Math.random() * 80 + 60,
+    heat: 1,
+  });
+}
+
+function updateFireball(f) {
+  f.vy += gravity * f.heat;
+  f.vx += (Math.random() - 0.5) * 0.05;
+  f.x += f.vx;
+  f.y -= f.vy;
+  f.heat -= cooling;
+  f.radius *= 0.998;
+}
+
+function drawFireball(f) {
+  const gradient = ctx.createRadialGradient(
+    f.x, f.y, 0,
+    f.x, f.y, f.radius
+  );
+
+  gradient.addColorStop(0, `rgba(255,255,200,${f.heat})`);
+  gradient.addColorStop(0.3, `rgba(255,160,60,${f.heat})`);
+  gradient.addColorStop(0.6, `rgba(200,40,0,${f.heat * 0.6})`);
+  gradient.addColorStop(1, `rgba(0,0,0,0)`);
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (Math.random() < 0.04) createFireball();
+
+  fireballs.forEach((f, i) => {
+    updateFireball(f);
+    drawFireball(f);
+
+    if (f.heat <= 0) fireballs.splice(i, 1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+
+const joyEl = document.querySelector('.Joy');
+const joyText = joyEl.textContent;
+joyEl.textContent = "";
+
+
+[...joyText].forEach((l, i) => {
+  const span = document.createElement("span");
+  span.textContent = l;
+  span.style.setProperty("--i", i);
+  joyEl.appendChild(span);
+});
+
+const sectionJoie = document.querySelector(".joie");
+
+const emojis = ["😄","😁","😂","🥳","🤩","😎","😊"];
+
+function spawnSmileys() {
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement("div");
+    s.className = "smiley";
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.bottom = "-50px";
+    s.style.animationDuration = (Math.random() * 2 + 2) + "s";
+    sectionJoie.appendChild(s);
+
+    setTimeout(() => s.remove(), 4000);
+  }
+}
+
+
+function joyLoop() {
+
+  joyEl.style.display = "block";
+
+
+  setTimeout(() => {
+    joyEl.style.display = "none";
+    spawnSmileys();
+  }, 2500);
+
+  setTimeout(() => {
+    joyEl.style.display = "block";
+  }, 1500);
+}
+
+
+joyLoop();
+setInterval(joyLoop, 12000);
+
+
+
+</script>
+
+
+</html>
